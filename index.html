@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VEXUM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+
+  :root {
+    --bg: #EEF0F2;
+    --surface: #FFFFFF;
+    --navy: #1F2D3D;
+    --steel: #5B8DB8;
+    --danger: #BF4040;
+    --muted: rgba(31, 45, 61, 0.55);
+    --line: #EEF0F2;
+  }
+
+  html, body {
+    background: var(--bg);
+    color: var(--navy);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    line-height: 1.55;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button, input, select, textarea {
+    font-family: inherit;
+    font-size: inherit;
+    color: inherit;
+    background: transparent;
+    border: none;
+    outline: none;
+  }
+
+  ::selection { background: var(--navy); color: var(--surface); }
+
+  .app { max-width: 880px; margin: 0 auto; padding: 64px 32px 96px; }
+
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* ============ SCREEN 1: FORM ============ */
+  .logo {
+    font-family: 'DM Serif Display', serif;
+    font-size: 32px;
+    color: var(--navy);
+    line-height: 1;
+    margin-bottom: 48px;
+    letter-spacing: 0.5px;
+  }
+
+  .form-block {
+    background: var(--surface);
+    border: 1px solid var(--navy);
+  }
+
+  .field {
+    padding: 24px 28px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .field:last-of-type { border-bottom: none; }
+
+  .field-label {
+    display: block;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    margin-bottom: 10px;
+    font-weight: 500;
+  }
+
+  .field input[type="text"],
+  .field input[type="number"],
+  .field select,
+  .field textarea {
+    width: 100%;
+    background: transparent;
+    border: none;
+    padding: 0;
+    font-size: 15px;
+    color: var(--navy);
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .field input::placeholder,
+  .field textarea::placeholder {
+    color: rgba(31, 45, 61, 0.3);
+  }
+
+  .field select {
+    appearance: none;
+    -webkit-appearance: none;
+    cursor: pointer;
+    background-image: linear-gradient(45deg, transparent 50%, var(--navy) 50%),
+                      linear-gradient(135deg, var(--navy) 50%, transparent 50%);
+    background-position: calc(100% - 12px) 50%, calc(100% - 7px) 50%;
+    background-size: 5px 5px, 5px 5px;
+    background-repeat: no-repeat;
+    padding-right: 24px;
+  }
+
+  .field textarea {
+    resize: vertical;
+    min-height: 72px;
+  }
+
+  .radio-row {
+    display: flex;
+    gap: 28px;
+    flex-wrap: wrap;
+  }
+
+  .radio-row label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    user-select: none;
+  }
+
+  .radio-row input[type="radio"] {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 12px;
+    height: 12px;
+    border: 1px solid var(--navy);
+    background: transparent;
+    cursor: pointer;
+    position: relative;
+  }
+
+  .radio-row input[type="radio"]:checked {
+    background: var(--navy);
+  }
+
+  .toggle {
+    display: inline-flex;
+    border: 1px solid var(--navy);
+  }
+
+  .toggle label {
+    padding: 6px 18px;
+    cursor: pointer;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    user-select: none;
+  }
+
+  .toggle input { display: none; }
+
+  .toggle label.active {
+    background: var(--navy);
+    color: var(--surface);
+  }
+
+  .submit-btn {
+    width: 100%;
+    background: var(--navy);
+    color: var(--surface);
+    padding: 18px;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    cursor: pointer;
+    font-weight: 500;
+    border-top: 1px solid var(--navy);
+  }
+
+  .submit-btn:hover { background: #15212e; }
+  .submit-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .form-error {
+    margin-top: 16px;
+    color: var(--danger);
+    font-size: 12px;
+  }
+
+  /* ============ SCREEN 2: LOADING ============ */
+  .loading-wrap {
+    background: var(--surface);
+    padding: 80px 64px;
+    margin-top: 80px;
+  }
+
+  .loading-line {
+    font-size: 14px;
+    color: var(--navy);
+    line-height: 2;
+    min-height: 28px;
+    white-space: pre;
+  }
+
+  .loading-line.done::after { content: ''; }
+
+  .cursor {
+    display: inline-block;
+    color: var(--steel);
+    animation: blink 1s steps(1) infinite;
+  }
+
+  @keyframes blink {
+    50% { opacity: 0; }
+  }
+
+  /* ============ SCREEN 3: REPORT ============ */
+  .report { padding: 0; }
+
+  .report-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding-bottom: 20px;
+  }
+
+  .meta-line {
+    height: 1px;
+    background: var(--steel);
+    width: 100%;
+    margin-bottom: 56px;
+  }
+
+  .verdict {
+    font-family: 'DM Serif Display', serif;
+    font-size: 28px;
+    line-height: 1.25;
+    color: var(--navy);
+    margin-bottom: 80px;
+  }
+
+  .verdict.critical { color: var(--danger); }
+
+  .section-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+    margin-bottom: 28px;
+    font-weight: 500;
+  }
+
+  .section { margin-bottom: 80px; }
+
+  .metrics-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 32px;
+  }
+
+  .metric .metric-value {
+    font-size: 28px;
+    font-weight: 500;
+    color: var(--navy);
+    line-height: 1.1;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .metric .metric-unit {
+    font-size: 14px;
+    color: var(--muted);
+    margin-left: 2px;
+  }
+
+  .dot {
+    display: inline-block;
+    width: 3px;
+    height: 3px;
+    background: var(--steel);
+    flex-shrink: 0;
+  }
+
+  .dot.critical { background: var(--danger); }
+  .dot.ok { background: var(--navy); }
+
+  .metric .metric-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+
+  .pathologies-list {
+    list-style: none;
+    counter-reset: path;
+  }
+
+  .pathologies-list li {
+    counter-increment: path;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    gap: 16px;
+    align-items: baseline;
+  }
+
+  .pathologies-list li:last-child { border-bottom: none; }
+
+  .pathologies-list li::before {
+    content: counter(path, decimal-leading-zero);
+    color: var(--muted);
+    font-size: 12px;
+    flex-shrink: 0;
+    width: 24px;
+  }
+
+  .severity {
+    font-size: 10px;
+    padding: 2px 6px;
+    margin-right: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    border: 1px solid currentColor;
+    flex-shrink: 0;
+    font-weight: 500;
+  }
+
+  .severity.crit { color: var(--danger); }
+  .severity.danger { color: var(--danger); }
+  .severity.warn { color: var(--steel); }
+
+  .pathology-text {
+    flex: 1;
+    line-height: 1.6;
+    font-size: 14px;
+  }
+
+  .scenarios {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+
+  .scenario {
+    padding: 0 24px;
+    border-right: 1px solid var(--line);
+  }
+
+  .scenario:first-child { padding-left: 0; }
+  .scenario:last-child {
+    padding-right: 0;
+    border-right: none;
+  }
+
+  .scenario-header {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    margin-bottom: 20px;
+  }
+
+  .scenario-step {
+    font-size: 13px;
+    line-height: 1.5;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .scenario-step:last-child { border-bottom: none; }
+
+  .scenario-step .step-label {
+    color: var(--muted);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  .prescriptions {
+    list-style: none;
+    counter-reset: presc;
+  }
+
+  .prescriptions li {
+    counter-increment: presc;
+    padding: 14px 0;
+    display: flex;
+    gap: 18px;
+    align-items: baseline;
+    line-height: 1.6;
+  }
+
+  .prescriptions li::before {
+    content: counter(presc);
+    color: var(--steel);
+    font-size: 18px;
+    font-weight: 500;
+    flex-shrink: 0;
+    width: 24px;
+  }
+
+  .footer {
+    margin-top: 120px;
+    padding-top: 32px;
+    border-top: 1px solid var(--line);
+    font-size: 10px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  .reset-link {
+    display: inline-block;
+    margin-top: 48px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--steel);
+    cursor: pointer;
+    text-decoration: none;
+    border-bottom: 1px solid var(--steel);
+    padding-bottom: 2px;
+  }
+
+  @media (max-width: 720px) {
+    .app { padding: 32px 20px 64px; }
+    .metrics-row { grid-template-columns: repeat(2, 1fr); }
+    .scenarios { grid-template-columns: 1fr; }
+    .scenario {
+      padding: 24px 0;
+      border-right: none;
+      border-bottom: 1px solid var(--line);
+    }
+    .scenario:first-child { padding-top: 0; }
+    .scenario:last-child { border-bottom: none; }
+    .verdict { font-size: 22px; }
+    .loading-wrap { padding: 48px 24px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- SCREEN 1: FORM -->
+  <section class="screen active" id="screen-form">
+    <div class="logo">VEXUM</div>
+
+    <form class="form-block" id="vexum-form" autocomplete="off">
+
+      <div class="field">
+        <label class="field-label" for="f-name">Название компании</label>
+        <input type="text" id="f-name" name="company_name" required>
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="f-industry">Отрасль</label>
+        <select id="f-industry" name="industry" required>
+          <option value="" disabled selected>—</option>
+          <option>Розничная торговля</option>
+          <option>Оптовая торговля</option>
+          <option>Производство</option>
+          <option>Услуги B2B</option>
+          <option>Услуги B2C</option>
+          <option>Общепит</option>
+          <option>Строительство</option>
+          <option>IT и разработка</option>
+          <option>Логистика</option>
+          <option>Сельское хозяйство</option>
+          <option>Прочее</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="f-age">Возраст бизнеса (лет)</label>
+        <input type="number" id="f-age" name="age" min="0" step="1" required>
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="f-revenue">Выручка в месяц, ₽</label>
+        <input type="number" id="f-revenue" name="revenue" min="0" step="1" required>
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="f-expenses">Расходы в месяц, ₽</label>
+        <input type="number" id="f-expenses" name="expenses" min="0" step="1" required>
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="f-debt">Совокупный долг, ₽</label>
+        <input type="number" id="f-debt" name="debt" min="0" step="1" required>
+      </div>
+
+      <div class="field">
+        <span class="field-label">Динамика выручки</span>
+        <div class="radio-row">
+          <label><input type="radio" name="trend" value="растёт" required> растёт</label>
+          <label><input type="radio" name="trend" value="стабильна"> стабильна</label>
+          <label><input type="radio" name="trend" value="снижается"> снижается</label>
+          <label><input type="radio" name="trend" value="падает резко"> падает резко</label>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="field-label">Кассовые разрывы</span>
+        <div class="toggle" id="gaps-toggle">
+          <label data-value="нет" class="active">Нет</label>
+          <label data-value="да">Да</label>
+        </div>
+        <input type="hidden" name="gaps" id="f-gaps" value="нет">
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="f-desc">Свободное описание</label>
+        <textarea id="f-desc" name="description" rows="3" placeholder="Контекст, нюансы, тревоги..."></textarea>
+      </div>
+
+      <button type="submit" class="submit-btn">Запустить</button>
+    </form>
+
+    <div class="form-error" id="form-error"></div>
+  </section>
+
+  <!-- SCREEN 2: LOADING -->
+  <section class="screen" id="screen-loading">
+    <div class="logo">VEXUM</div>
+    <div class="loading-wrap">
+      <div class="loading-line" id="line-0"></div>
+      <div class="loading-line" id="line-1"></div>
+      <div class="loading-line" id="line-2"></div>
+      <div class="loading-line" id="line-3"></div>
+      <div class="loading-line" id="line-4"></div>
+    </div>
+  </section>
+
+  <!-- SCREEN 3: REPORT -->
+  <section class="screen" id="screen-report">
+    <div class="report-meta">
+      <span>VEXUM</span>
+      <span id="report-id">№0000 · 01.01.2026</span>
+    </div>
+    <div class="meta-line"></div>
+
+    <div class="verdict" id="verdict-text"></div>
+
+    <div class="section">
+      <div class="section-label">Метрики</div>
+      <div class="metrics-row" id="metrics-row"></div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Патологии</div>
+      <ol class="pathologies-list" id="pathologies-list"></ol>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Сценарии</div>
+      <div class="scenarios" id="scenarios"></div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Предписания</div>
+      <ol class="prescriptions" id="prescriptions"></ol>
+    </div>
+
+    <a class="reset-link" id="reset-link">← Новый анализ</a>
+
+    <div class="footer">
+      Документ сформирован автоматически на основе предоставленных данных. Не является финансовым, инвестиционным или юридическим заключением. Решения принимаются на собственный риск.
+    </div>
+  </section>
+
+</div>
+
+<script>
+  const API_KEY = 'YOUR_API_KEY';
+  const API_URL = 'https://api.anthropic.com/v1/messages';
+  const MODEL = 'claude-sonnet-4-20250514';
+
+  // ===== screen helpers =====
+  const screens = {
+    form: document.getElementById('screen-form'),
+    loading: document.getElementById('screen-loading'),
+    report: document.getElementById('screen-report'),
+  };
+  function show(name) {
+    Object.values(screens).forEach(s => s.classList.remove('active'));
+    screens[name].classList.add('active');
+    window.scrollTo(0, 0);
+  }
+
+  // ===== gaps toggle =====
+  const gapsToggle = document.getElementById('gaps-toggle');
+  const gapsHidden = document.getElementById('f-gaps');
+  gapsToggle.querySelectorAll('label').forEach(lbl => {
+    lbl.addEventListener('click', () => {
+      gapsToggle.querySelectorAll('label').forEach(l => l.classList.remove('active'));
+      lbl.classList.add('active');
+      gapsHidden.value = lbl.dataset.value;
+    });
+  });
+
+  // ===== form submit =====
+  const form = document.getElementById('vexum-form');
+  const formError = document.getElementById('form-error');
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    formError.textContent = '';
+
+    const fd = new FormData(form);
+    const data = {
+      company_name: fd.get('company_name'),
+      industry: fd.get('industry'),
+      age: Number(fd.get('age')),
+      revenue: Number(fd.get('revenue')),
+      expenses: Number(fd.get('expenses')),
+      debt: Number(fd.get('debt')),
+      trend: fd.get('trend'),
+      gaps: fd.get('gaps'),
+      description: fd.get('description') || ''
+    };
+
+    show('loading');
+    runLoading();
+
+    try {
+      const report = await callAnthropic(data);
+      await waitForLoadingDone();
+      renderReport(report);
+      show('report');
+    } catch (err) {
+      console.error(err);
+      show('form');
+      formError.textContent = 'Ошибка: ' + (err.message || 'не удалось получить отчёт');
+    }
+  });
+
+  // ===== loading typewriter =====
+  const lines = [
+    'анализ структуры расходов',
+    'расчёт точки безубыточности',
+    'оценка долговой нагрузки',
+    'определение точки невозврата',
+    'готово'
+  ];
+
+  let loadingDone = false;
+  let loadingDoneResolvers = [];
+
+  function waitForLoadingDone() {
+    if (loadingDone) return Promise.resolve();
+    return new Promise(r => loadingDoneResolvers.push(r));
+  }
+
+  async function runLoading() {
+    loadingDone = false;
+    for (let i = 0; i < 5; i++) {
+      const el = document.getElementById('line-' + i);
+      el.textContent = '';
+      el.classList.remove('done');
+    }
+
+    for (let i = 0; i < lines.length; i++) {
+      const el = document.getElementById('line-' + i);
+      const text = lines[i];
+
+      // remove cursor from prev
+      if (i > 0) {
+        const prev = document.getElementById('line-' + (i - 1));
+        prev.querySelector('.cursor')?.remove();
+        prev.classList.add('done');
+      }
+
+      // type the line char by char
+      for (let c = 0; c < text.length; c++) {
+        el.textContent = text.slice(0, c + 1);
+        await sleep(28 + Math.random() * 20);
+      }
+      const cursor = document.createElement('span');
+      cursor.className = 'cursor';
+      cursor.textContent = '|';
+      el.appendChild(cursor);
+
+      await sleep(i === lines.length - 1 ? 400 : 320);
+    }
+
+    loadingDone = true;
+    loadingDoneResolvers.forEach(r => r());
+    loadingDoneResolvers = [];
+  }
+
+  function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+  // ===== anthropic call =====
+  async function callAnthropic(data) {
+    const systemPrompt = `Ты — VEXUM, безжалостный финансовый патологоанатом для российского малого и среднего бизнеса. Тебе дают анкету компании. Ты возвращаешь СТРОГО валидный JSON, без markdown, без преамбулы, без комментариев, без \`\`\`json.
+
+Структура JSON:
+{
+  "verdict": "одно ёмкое предложение-вердикт на русском, без эмоций, как диагноз",
+  "verdict_critical": true | false,
+  "metrics": [
+    {"label": "ROS", "value": "12", "unit": "%", "critical": false},
+    {"label": "Долг/Выручка", "value": "3.2", "unit": "x", "critical": true},
+    {"label": "Точка Б/У", "value": "2.4", "unit": "млн", "critical": false},
+    {"label": "Запас прочности", "value": "21", "unit": "дн", "critical": true}
+  ],
+  "pathologies": [
+    {"severity": "КРИТИЧНО|ОПАСНО|ВНИМАНИЕ", "text": "..."}
+  ],
+  "scenarios": {
+    "optimistic": ["3 мес: ...", "6 мес: ...", "12 мес: ..."],
+    "realistic":  ["3 мес: ...", "6 мес: ...", "12 мес: ..."],
+    "pessimistic":["3 мес: ...", "6 мес: ...", "12 мес: ..."]
+  },
+  "prescriptions": ["...", "...", "..."]
+}
+
+Требования:
+- ровно 4 метрики, релевантные ситуации
+- от 3 до 6 патологий, отсортированы по убыванию тяжести
+- каждый сценарий — массив ровно из 3 строк (3 мес, 6 мес, 12 мес)
+- от 3 до 5 предписаний, конкретных, в повелительном наклонении
+- verdict_critical = true только если бизнес объективно на грани
+- весь текст на русском, лаконично, без воды`;
+
+    const userPrompt = `Анкета компании:
+- Название: ${data.company_name}
+- Отрасль: ${data.industry}
+- Возраст бизнеса: ${data.age} лет
+- Выручка в месяц: ${data.revenue.toLocaleString('ru-RU')} ₽
+- Расходы в месяц: ${data.expenses.toLocaleString('ru-RU')} ₽
+- Совокупный долг: ${data.debt.toLocaleString('ru-RU')} ₽
+- Динамика выручки: ${data.trend}
+- Кассовые разрывы: ${data.gaps}
+- Описание: ${data.description || '—'}
+
+Верни JSON.`;
+
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        'x-api-key': API_KEY,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({
+        model: MODEL,
+        max_tokens: 2000,
+        system: systemPrompt,
+        messages: [{ role: 'user', content: userPrompt }]
+      })
+    });
+
+    if (!res.ok) {
+      const t = await res.text();
+      throw new Error('API ' + res.status + ': ' + t.slice(0, 200));
+    }
+
+    const json = await res.json();
+    const text = json?.content?.[0]?.text || '';
+    return parseJson(text);
+  }
+
+  function parseJson(s) {
+    let t = s.trim();
+    if (t.startsWith('```')) {
+      t = t.replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/, '').trim();
+    }
+    const start = t.indexOf('{');
+    const end = t.lastIndexOf('}');
+    if (start >= 0 && end > start) t = t.slice(start, end + 1);
+    return JSON.parse(t);
+  }
+
+  // ===== render report =====
+  function renderReport(r) {
+    // meta
+    const now = new Date();
+    const dd = String(now.getDate()).padStart(2, '0');
+    const mm = String(now.getMonth() + 1).padStart(2, '0');
+    const yyyy = now.getFullYear();
+    const id = String(Math.floor(1000 + Math.random() * 9000));
+    document.getElementById('report-id').textContent = `№${id} · ${dd}.${mm}.${yyyy}`;
+
+    // verdict
+    const v = document.getElementById('verdict-text');
+    v.textContent = r.verdict || '';
+    v.classList.toggle('critical', !!r.verdict_critical);
+
+    // metrics
+    const mr = document.getElementById('metrics-row');
+    mr.innerHTML = '';
+    (r.metrics || []).slice(0, 4).forEach(m => {
+      const el = document.createElement('div');
+      el.className = 'metric';
+      const dotClass = m.critical ? 'critical' : 'ok';
+      el.innerHTML = `
+        <div class="metric-value">
+          <span class="dot ${dotClass}"></span>
+          <span>${escapeHtml(String(m.value ?? ''))}</span>
+          ${m.unit ? `<span class="metric-unit">${escapeHtml(m.unit)}</span>` : ''}
+        </div>
+        <div class="metric-label">${escapeHtml(m.label || '')}</div>
+      `;
+      mr.appendChild(el);
+    });
+
+    // pathologies
+    const pl = document.getElementById('pathologies-list');
+    pl.innerHTML = '';
+    (r.pathologies || []).forEach(p => {
+      const li = document.createElement('li');
+      const sev = (p.severity || '').toUpperCase();
+      let cls = 'warn';
+      if (sev === 'КРИТИЧНО') cls = 'crit';
+      else if (sev === 'ОПАСНО') cls = 'danger';
+      li.innerHTML = `
+        <span class="severity ${cls}">[${escapeHtml(sev || 'ВНИМАНИЕ')}]</span>
+        <span class="pathology-text">${escapeHtml(p.text || '')}</span>
+      `;
+      pl.appendChild(li);
+    });
+
+    // scenarios
+    const sc = document.getElementById('scenarios');
+    sc.innerHTML = '';
+    const cols = [
+      { key: 'optimistic', label: 'Оптимистично' },
+      { key: 'realistic',  label: 'Реалистично'  },
+      { key: 'pessimistic',label: 'Пессимистично'},
+    ];
+    const horizons = ['3 мес', '6 мес', '12 мес'];
+    cols.forEach(col => {
+      const arr = r.scenarios?.[col.key] || ['', '', ''];
+      const div = document.createElement('div');
+      div.className = 'scenario';
+      div.innerHTML = `
+        <div class="scenario-header">${col.label}</div>
+        ${horizons.map((h, i) => `
+          <div class="scenario-step">
+            <span class="step-label">${h}</span>
+            <span>${escapeHtml(stripHorizonPrefix(arr[i] || ''))}</span>
+          </div>
+        `).join('')}
+      `;
+      sc.appendChild(div);
+    });
+
+    // prescriptions
+    const pr = document.getElementById('prescriptions');
+    pr.innerHTML = '';
+    (r.prescriptions || []).forEach(t => {
+      const li = document.createElement('li');
+      li.textContent = t;
+      pr.appendChild(li);
+    });
+  }
+
+  function stripHorizonPrefix(s) {
+    return s.replace(/^\s*\d+\s*мес\s*[:\-—]\s*/i, '').trim();
+  }
+
+  function escapeHtml(s) {
+    return String(s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  // reset
+  document.getElementById('reset-link').addEventListener('click', () => {
+    show('form');
+  });
+</script>
+
+</body>
+</html>
