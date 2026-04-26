@@ -1,0 +1,92 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-primary: #EEF0F2;
+  --bg-card: #FFFFFF;
+  --bg-blue-subtle: #DDE7F0;
+  --bg-blue-light: #C5D6E5;
+  --bg-blue: #5B8DB8;
+  --bg-blue-deep: #1F2D3D;
+  --text-primary: #1F2D3D;
+  --text-secondary: #5B8DB8;
+  --text-muted: #8FA5BC;
+  --text-on-blue: #FFFFFF;
+  --danger: #BF4040;
+  --warning: #C9A84C;
+  --success: #4A7A5C;
+  --border: #C5D6E5;
+}
+
+* {
+  box-sizing: border-box;
+  border-radius: 0 !important;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+button, input, select, textarea {
+  font-family: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+input, textarea, select {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  padding: 10px 12px;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 120ms;
+}
+
+input:focus, textarea:focus, select:focus {
+  border-color: var(--bg-blue-deep);
+}
+
+textarea {
+  resize: vertical;
+  min-height: 120px;
+}
+
+::selection {
+  background: var(--bg-blue-deep);
+  color: var(--text-on-blue);
+}
+
+/* Terminal cursor */
+@keyframes blink {
+  0%, 50% { opacity: 1; }
+  51%, 100% { opacity: 0; }
+}
+.cursor-blink::after {
+  content: '_';
+  display: inline-block;
+  margin-left: 2px;
+  animation: blink 900ms steps(1) infinite;
+  color: var(--bg-blue);
+}
+
+/* Fade-in for terminal lines */
+@keyframes fadein {
+  from { opacity: 0; transform: translateY(2px); }
+  to { opacity: 1; transform: none; }
+}
+.terminal-line {
+  opacity: 0;
+  animation: fadein 280ms ease-out forwards;
+}
