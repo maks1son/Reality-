@@ -585,9 +585,9 @@
 </div>
 
 <script>
-  const API_KEY = 'YOUR_API_KEY';
-  const API_URL = 'https://api.anthropic.com/v1/messages';
-  const MODEL = 'claude-sonnet-4-20250514';
+  const API_KEY = 'YOUR_API_KEY'; // от Open Router
+  const API_URL = 'https://openrouter.ai/api/v1/chat/completions';
+  const MODEL = 'anthropic/claude-3.5-sonnet'; // Open Router alias для claude-sonnet
 
   // ===== screen helpers =====
   const screens = {
@@ -704,7 +704,7 @@
 
   function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
 
-  // ===== anthropic call =====
+  // ===== anthropic call via open router =====
   async function callAnthropic(data) {
     const systemPrompt = `Ты — VEXUM, безжалостный финансовый патологоанатом для российского малого и среднего бизнеса. Тебе дают анкету компании. Ты возвращаешь СТРОГО валидный JSON, без markdown, без преамбулы, без комментариев, без \`\`\`json.
 
@@ -754,9 +754,7 @@
       method: 'POST',
       headers: {
         'content-type': 'application/json',
-        'x-api-key': API_KEY,
-        'anthropic-version': '2023-06-01',
-        'anthropic-dangerous-direct-browser-access': 'true'
+        'authorization': 'Bearer ' + API_KEY
       },
       body: JSON.stringify({
         model: MODEL,
@@ -772,7 +770,7 @@
     }
 
     const json = await res.json();
-    const text = json?.content?.[0]?.text || '';
+    const text = json?.choices?.[0]?.message?.content || '';
     return parseJson(text);
   }
 
